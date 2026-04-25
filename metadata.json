@@ -1,0 +1,6 @@
+{
+  "name": "ChessPro Manager",
+  "description": "Comprehensive subscription and hourly lesson management system for chess clubs, featuring automated expiration tracking and coach-parent synchronization.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

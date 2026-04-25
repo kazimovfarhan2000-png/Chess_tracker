@@ -1,0 +1,79 @@
+{
+  "entities": {
+    "student": {
+      "title": "Student",
+      "description": "A student registered in the chess club",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Full name of the student" },
+        "parentEmail": { "type": "string", "format": "email", "description": "Email of the parent for login and notifications" },
+        "parentPhone": { "type": "string", "description": "Contact phone number of the parent" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "parentEmail", "createdAt"]
+    },
+    "lessonPass": {
+      "title": "Lesson Pass",
+      "description": "A subscription or hourly package for a student",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string", "description": "Reference to the student ID" },
+        "parentEmail": { "type": "string", "description": "Denormalized parent email for security checks" },
+        "type": { "type": "string", "enum": ["subscription", "hourly"] },
+        "totalHours": { "type": "integer", "description": "Original hours purchased" },
+        "remainingHours": { "type": "integer", "description": "Current balance of hours" },
+        "startDate": { "type": "string", "format": "date-time" },
+        "expiryDate": { "type": "string", "format": "date-time", "description": "Date when hours expire" },
+        "status": { "type": "string", "enum": ["active", "expired"] },
+        "price": { "type": "integer", "description": "Amount paid in rubles" }
+      },
+      "required": ["studentId", "parentEmail", "type", "totalHours", "remainingHours", "startDate", "expiryDate", "status"]
+    },
+    "activityLog": {
+      "title": "Activity Log",
+      "description": "Log of actions performed on a student's balance",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string" },
+        "parentEmail": { "type": "string", "description": "Denormalized parent email for security checks" },
+        "passId": { "type": "string" },
+        "actionType": { "type": "string", "enum": ["spend", "buy", "cancel_club", "expire"] },
+        "hoursChanged": { "type": "integer" },
+        "daysAdded": { "type": "integer" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "note": { "type": "string" },
+        "performedBy": { "type": "string", "description": "ID or email of the person who performed the action" }
+      },
+      "required": ["studentId", "actionType", "timestamp"]
+    },
+    "appSettings": {
+      "title": "App Settings",
+      "description": "Global configuration for the app",
+      "type": "object",
+      "properties": {
+        "coachEmail": { "type": "string", "description": "The primary admin email" },
+        "paymentLink": { "type": "string", "description": "URL for parents to buy more hours" },
+        "hourlyPrice": { "type": "integer", "default": 750 }
+      },
+      "required": ["coachEmail"]
+    }
+  },
+  "firestore": {
+    "students": {
+      "schema": "student",
+      "description": "Collection of chess students"
+    },
+    "passes": {
+      "schema": "lessonPass",
+      "description": "Collection of active and past subscriptions"
+    },
+    "logs": {
+      "schema": "activityLog",
+      "description": "History of all transactions and changes"
+    },
+    "settings": {
+      "schema": "appSettings",
+      "description": "Global app settings (usually a single document 'global')"
+    }
+  }
+}
